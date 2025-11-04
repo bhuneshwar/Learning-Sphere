@@ -326,3 +326,11 @@ The application is now ready with realistic data and all features working end-to
 - **Authentication**: Secure JWT-based authentication.
 
 ---
+
+## 📖 Full Documentation
+
+- Start here for a structured index of all docs: `docs/README.md`
+- Architecture deep-dive: `PROJECT_ARCHITECTURE_DOCUMENTATION.md`
+- Backend comprehensive docs: `backend/Comprehensive_Documentation.md`
+- AI setup: `AI_SETUP_GUIDE.md`
+- Deployment: `DEPLOYMENT_GUIDE.md`

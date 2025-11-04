@@ -3,6 +3,8 @@ import api from '../services/apiConfig';
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import CourseCard from '../components/CourseCard';
+import LoadingSpinner from '../components/LoadingSpinner/LoadingSpinner';
 import './CourseListPage.css';
 
 const CourseListPage = () => {
@@ -127,51 +129,17 @@ const CourseListPage = () => {
                 </div>
                 
                 {loading ? (
-                    <div className="loading">Loading courses...</div>
+                    <div className="courses-loading-container">
+                        <LoadingSpinner size="lg" text="Loading courses..." />
+                    </div>
                 ) : courses.length > 0 ? (
                     <div className="course-grid">
                         {courses.map((course) => (
-                            <div className="course-card" key={course._id}>
-                                <div className="course-thumbnail">
-                                    {course.thumbnail ? (
-                                        <img src={course.thumbnail} alt={course.title} />
-                                    ) : (
-                                        <img src="/default-course-image.jpg" alt="Default course thumbnail" />
-                                    )}
-                                    <div className="course-level">{course.level}</div>
-                                </div>
-                                
-                                <div className="course-content">
-                                    <div className="course-category">{course.category}</div>
-                                    <h3 className="course-title">{course.title}</h3>
-                                    
-                                    <div className="course-instructor">
-                                        <div className="instructor-avatar">
-                                            {course.instructor?.username?.charAt(0)?.toUpperCase() || 'I'}
-                                        </div>
-                                        <span>{course.instructor?.username || 'Unknown Instructor'}</span>
-                                    </div>
-                                    
-                                    <p className="course-description">
-                                        {course.description.length > 120 
-                                            ? `${course.description.substring(0, 120)}...` 
-                                            : course.description}
-                                    </p>
-                                    
-                                    <div className="course-meta">
-                                        <div className={`course-price ${parseInt(course.price) === 0 ? 'free' : ''}`}>
-                                            {parseInt(course.price) === 0 ? 'Free' : `₹${course.price}`}
-                                        </div>
-                                        <div className="course-duration">
-                                            <i className="fas fa-clock"></i> {course.duration} hours
-                                        </div>
-                                    </div>
-                                    
-                                    <Link to={`/courses/${course._id}`} className="enroll-button">
-                                        View Course
-                                    </Link>
-                                </div>
-                            </div>
+                            <CourseCard 
+                                key={course._id} 
+                                course={course} 
+                                showProgress={false}
+                            />
                         ))}
                     </div>
                 ) : (

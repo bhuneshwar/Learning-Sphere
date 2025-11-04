@@ -1,6 +1,8 @@
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import './styles/design-system.css';
+import './styles/responsive.css';
+import './styles/performance.css';
 import { ToastProvider } from './components/Toast/ToastContainer';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 import HomePage from './pages/HomePage';

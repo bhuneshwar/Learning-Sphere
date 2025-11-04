@@ -1,17 +1,32 @@
-/* Modern Footer Styles using Design System */
+/* Enhanced Modern Footer Styles */
 .app-footer {
-  background: linear-gradient(135deg, var(--neutral-800) 0%, var(--neutral-900) 100%);
+  background: linear-gradient(135deg, var(--neutral-900) 0%, var(--neutral-800) 100%);
   color: var(--neutral-200);
   margin-top: auto;
+  position: relative;
+  overflow: hidden;
+}
+
+.app-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g fill="%23ffffff" fill-opacity="0.02"><circle cx="30" cy="30" r="2"/></g></g></svg>') repeat;
+  pointer-events: none;
 }
 
 .footer-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: var(--space-8);
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: var(--space-12);
   max-width: 1400px;
   margin: 0 auto;
-  padding: var(--space-20) var(--space-6) var(--space-12);
+  padding: var(--space-24) var(--space-6) var(--space-16);
+  position: relative;
+  z-index: 1;
 }
 
 .footer-section {
@@ -128,12 +143,14 @@
 .footer-bottom-content {
   max-width: 1400px;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-6);
+  padding: var(--space-8) var(--space-6);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--space-6);
+  position: relative;
+  z-index: 1;
 }
 
 .footer-bottom p {

@@ -1,0 +1,229 @@
+/* Performance Optimization Styles */
+
+/* GPU acceleration for smooth animations */
+.modern-course-card,
+.feature-card,
+.btn,
+.nav-link,
+.floating-card {
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Optimize image loading */
+img {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* Lazy loading optimization */
+img[loading="lazy"] {
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+img[loading="lazy"].loaded {
+  opacity: 1;
+}
+
+/* Reduce layout shifts */
+.course-thumbnail,
+.hero-image,
+.feature-icon {
+  aspect-ratio: 16/9;
+  object-fit: cover;
+}
+
+.course-thumbnail {
+  aspect-ratio: 16/10;
+}
+
+.feature-icon {
+  aspect-ratio: 1/1;
+}
+
+/* Optimize scrolling performance */
+.course-grid,
+.features-grid {
+  contain: layout style paint;
+}
+
+/* Reduce paint operations */
+.modern-course-card::before,
+.nav-link::before,
+.course-action-btn::before {
+  content-visibility: auto;
+}
+
+/* Optimize font loading */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Inter Regular'), local('Inter-Regular');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local('Inter Medium'), local('Inter-Medium');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Inter SemiBold'), local('Inter-SemiBold');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Inter Bold'), local('Inter-Bold');
+}
+
+/* Critical CSS inlining optimization */
+.above-fold {
+  contain: layout style;
+}
+
+/* Reduce reflow and repaint */
+.grid-item {
+  contain: layout style paint;
+}
+
+/* Optimize animations */
+@media (prefers-reduced-motion: no-preference) {
+  .modern-course-card {
+    transition: transform var(--transition-base) cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow var(--transition-base) cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .floating-card {
+    animation: float 3s ease-in-out infinite;
+    animation-fill-mode: both;
+  }
+}
+
+/* Optimize for touch devices */
+@media (hover: none) and (pointer: coarse) {
+  .modern-course-card:hover,
+  .feature-card:hover,
+  .btn:hover {
+    transform: none;
+  }
+  
+  .modern-course-card:active,
+  .feature-card:active,
+  .btn:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Optimize scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--neutral-100);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--neutral-300);
+  border-radius: var(--radius-full);
+  transition: background var(--transition-fast);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neutral-400);
+}
+
+/* Optimize selection */
+::selection {
+  background: var(--primary-200);
+  color: var(--primary-800);
+}
+
+::-moz-selection {
+  background: var(--primary-200);
+  color: var(--primary-800);
+}
+
+/* Optimize focus indicators */
+.btn:focus-visible,
+.input:focus-visible,
+.nav-link:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+  transition: outline-offset var(--transition-fast);
+}
+
+/* Optimize loading states */
+.loading-skeleton {
+  background: linear-gradient(90deg, var(--neutral-200) 25%, var(--neutral-100) 50%, var(--neutral-200) 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: var(--radius-md);
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Optimize for high refresh rate displays */
+@media (min-resolution: 120dpi) {
+  .modern-course-card,
+  .feature-card {
+    transition-duration: calc(var(--transition-base) * 0.8);
+  }
+}
+
+/* Container queries for better responsive design */
+@container (max-width: 400px) {
+  .modern-course-card .course-content {
+    padding: var(--space-4);
+  }
+  
+  .modern-course-card .course-title {
+    font-size: var(--text-base);
+  }
+}
+
+/* Optimize for battery saving mode */
+@media (prefers-reduced-motion: reduce) {
+  .floating-card {
+    animation: none;
+  }
+  
+  .modern-course-card::before,
+  .nav-link::before,
+  .course-action-btn::before {
+    display: none;
+  }
+}
+
+/* Optimize for data saving mode */
+@media (prefers-reduced-data: reduce) {
+  .hero-section::before,
+  .features-section::before,
+  .app-footer::before {
+    display: none;
+  }
+  
+  .gradient-primary,
+  .gradient-secondary,
+  .gradient-hero {
+    background: var(--primary-600);
+  }
+}

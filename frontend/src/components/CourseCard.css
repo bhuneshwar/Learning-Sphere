@@ -1,6 +1,6 @@
-/* Modern Course Card Styles */
+/* Enhanced Modern Course Card Styles */
 .modern-course-card {
-  background: var(--gradient-card);
+  background: var(--gradient-surface);
   border: 1px solid var(--neutral-200);
   border-radius: var(--radius-2xl);
   overflow: hidden;
@@ -10,20 +10,42 @@
   flex-direction: column;
   height: 100%;
   position: relative;
+  backdrop-filter: blur(10px);
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.modern-course-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--gradient-glass);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+  pointer-events: none;
+  border-radius: var(--radius-2xl);
+}
+
+.modern-course-card:hover::before {
+  opacity: 1;
 }
 
 .modern-course-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-xl);
-  border-color: var(--primary-200);
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(14, 165, 233, 0.15);
+  border-color: var(--primary-300);
 }
 
-/* Course Thumbnail */
+/* Enhanced Course Thumbnail */
 .course-thumbnail {
   position: relative;
-  height: 200px;
+  height: 220px;
   overflow: hidden;
   background: var(--gradient-primary);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
 
 .course-thumbnail img {
@@ -114,13 +136,15 @@
   color: var(--neutral-0);
 }
 
-/* Course Content */
+/* Enhanced Course Content */
 .course-content {
-  padding: var(--space-6);
+  padding: var(--space-6) var(--space-6) var(--space-4);
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  position: relative;
+  z-index: 1;
 }
 
 .course-category {
@@ -273,16 +297,37 @@
   opacity: 0.8;
 }
 
-/* Course Action */
+/* Enhanced Course Action */
 .course-action {
-  padding: var(--space-4) var(--space-6) var(--space-6);
+  padding: var(--space-2) var(--space-6) var(--space-6);
+  position: relative;
+  z-index: 1;
 }
 
 .course-action-btn {
   width: 100%;
   justify-content: center;
   font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
+  min-height: 48px;
+  border-radius: var(--radius-xl);
+  position: relative;
+  overflow: hidden;
+}
+
+.course-action-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left var(--transition-slow);
+}
+
+.course-action-btn:hover::before {
+  left: 100%;
 }
 
 /* Hover Effects */

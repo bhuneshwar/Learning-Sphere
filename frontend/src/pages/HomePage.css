@@ -5,13 +5,16 @@
     min-height: 100vh;
 }
 
-/* Hero Section */
+/* Enhanced Hero Section */
 .hero-section {
     background: var(--gradient-hero);
     color: var(--neutral-0);
-    padding: var(--space-20) 0;
+    padding: var(--space-24) 0 var(--space-20);
     position: relative;
     overflow: hidden;
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
 }
 
 .hero-section::before {
@@ -27,11 +30,14 @@
 
 .hero-content {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-16);
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: var(--space-20);
     align-items: center;
     position: relative;
     z-index: 2;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--space-6);
 }
 
 .hero-text {
@@ -86,8 +92,13 @@
 .hero-stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-6);
-    margin-top: var(--space-8);
+    gap: var(--space-8);
+    margin-top: var(--space-12);
+    padding: var(--space-8);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-2xl);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .stat-item {
@@ -196,16 +207,30 @@
     margin-top: var(--space-12);
 }
 
-/* Features Section */
+/* Enhanced Features Section */
 .features-section {
-    padding: var(--space-20) 0;
-    background-color: var(--neutral-50);
+    padding: var(--space-24) 0;
+    background: linear-gradient(135deg, var(--neutral-50) 0%, var(--primary-50) 100%);
+    position: relative;
+}
+
+.features-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g fill="%230ea5e9" fill-opacity="0.03"><circle cx="30" cy="30" r="2"/></g></g></svg>') repeat;
+    pointer-events: none;
 }
 
 .features-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-    gap: var(--space-8);
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: var(--space-10);
+    position: relative;
+    z-index: 1;
 }
 
 .feature-card {
@@ -241,16 +266,19 @@
     margin: 0;
 }
 
-/* Courses Section */
+/* Enhanced Courses Section */
 .courses-section {
-    padding: var(--space-20) 0;
-    background-color: var(--neutral-0);
+    padding: var(--space-24) 0;
+    background: var(--neutral-0);
+    position: relative;
 }
 
 .courses-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-    gap: var(--space-8);
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: var(--space-10);
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
 .course-card {
@@ -399,12 +427,29 @@
     justify-content: center;
 }
 
-/* Responsive Design */
-@media (max-width: 1024px) {
+/* Enhanced Responsive Design */
+@media (max-width: 1200px) {
     .hero-content {
         grid-template-columns: 1fr;
-        gap: var(--space-12);
+        gap: var(--space-16);
         text-align: center;
+    }
+    
+    .hero-visual {
+        height: 400px;
+        order: -1;
+    }
+    
+    .hero-image {
+        width: 350px;
+        height: 350px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .hero-section {
+        padding: var(--space-20) 0 var(--space-16);
+        min-height: 80vh;
     }
     
     .hero-visual {
@@ -412,19 +457,35 @@
     }
     
     .hero-image {
-        width: 300px;
-        height: 300px;
+        width: 280px;
+        height: 280px;
     }
     
     .hero-stats {
         grid-template-columns: repeat(2, 1fr);
-        gap: var(--space-4);
+        gap: var(--space-6);
+        padding: var(--space-6);
+    }
+    
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-8);
+    }
+    
+    .courses-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-8);
     }
 }
 
 @media (max-width: 768px) {
+    .hero-section {
+        padding: var(--space-16) 0 var(--space-12);
+        min-height: 70vh;
+    }
+    
     .hero-title {
-        font-size: var(--text-3xl);
+        font-size: var(--text-4xl);
     }
     
     .hero-description {
@@ -433,12 +494,28 @@
     
     .hero-buttons {
         flex-direction: column;
-        gap: var(--space-3);
+        gap: var(--space-4);
+        align-items: center;
+    }
+    
+    .hero-buttons .btn {
+        width: 100%;
+        max-width: 300px;
     }
     
     .features-grid,
     .courses-grid {
         grid-template-columns: 1fr;
+        gap: var(--space-6);
+    }
+    
+    .features-section,
+    .courses-section {
+        padding: var(--space-16) 0;
+    }
+    
+    .cta-section {
+        padding: var(--space-16) 0;
     }
     
     .cta-title {
@@ -451,18 +528,83 @@
     
     .cta-buttons {
         flex-direction: column;
-        gap: var(--space-3);
+        gap: var(--space-4);
+        align-items: center;
+    }
+    
+    .cta-buttons .btn {
+        width: 100%;
+        max-width: 300px;
     }
 }
 
 @media (max-width: 640px) {
+    .hero-section {
+        padding: var(--space-12) 0 var(--space-10);
+        min-height: 60vh;
+    }
+    
+    .hero-title {
+        font-size: var(--text-3xl);
+    }
+    
+    .hero-description {
+        font-size: var(--text-base);
+    }
+    
     .hero-stats {
         grid-template-columns: 1fr;
+        gap: var(--space-4);
+        padding: var(--space-4);
     }
     
     .floating-card {
         display: none;
     }
+    
+    .hero-visual {
+        height: 200px;
+    }
+    
+    .hero-image {
+        width: 200px;
+        height: 200px;
+    }
+    
+    .section-title {
+        font-size: var(--text-2xl);
+    }
+    
+    .section-description {
+        font-size: var(--text-base);
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-content {
+        gap: var(--space-8);
+    }
+    
+    .hero-buttons .btn,
+    .cta-buttons .btn {
+        max-width: none;
+    }
+    
+    .brand-features {
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+}
+
+/* Loading States */
+.courses-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+    background: var(--neutral-50);
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--neutral-200);
 }
 
 /* Utility classes for SVG sizing */

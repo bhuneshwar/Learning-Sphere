@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import LoadingSpinner from '../components/LoadingSpinner/LoadingSpinner';
 import api from '../services/apiConfig';
 import './HomePage.css';
 
@@ -221,12 +222,8 @@ const HomePage = () => {
                         </p>
                     </div>
                     {loading ? (
-                        <div className="courses-grid">
-                            {[1, 2, 3].map((i) => (
-                                <div key={i} className="course-card card loading">
-                                    <div className="loading-placeholder">Loading...</div>
-                                </div>
-                            ))}
+                        <div className="courses-loading">
+                            <LoadingSpinner size="lg" text="Loading popular courses..." />
                         </div>
                     ) : (
                         <div className="courses-grid">
@@ -236,6 +233,7 @@ const HomePage = () => {
                                         <img 
                                             src={course.coverImage || 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1469&q=80'} 
                                             alt={course.title} 
+                                            loading="lazy"
                                         />
                                         <div className="course-level">{course.level}</div>
                                     </div>
@@ -265,7 +263,9 @@ const HomePage = () => {
                                             <div className="course-price">
                                                 {course.price > 0 ? `₹${course.price}` : 'Free'}
                                             </div>
-                                            <button className="btn btn-primary btn-sm">Enroll Now</button>
+                                            <Link to={`/courses/${course._id}`} className="btn btn-primary btn-sm">
+                                                View Course
+                                            </Link>
                                         </div>
                                     </div>
                                 </div>

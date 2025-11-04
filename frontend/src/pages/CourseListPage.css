@@ -49,17 +49,21 @@
   font-weight: var(--font-weight-medium);
 }
 
-/* Course Filters */
+/* Enhanced Course Filters */
 .course-filters {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
-  gap: var(--space-6);
-  margin-bottom: var(--space-12);
-  padding: var(--space-8);
-  background: var(--neutral-0);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-md);
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+  padding: var(--space-10);
+  background: var(--gradient-surface);
+  border-radius: var(--radius-3xl);
+  box-shadow: var(--shadow-lg);
   border: 1px solid var(--neutral-200);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 88px;
+  z-index: var(--z-sticky);
 }
 
 .filter-group {
@@ -95,36 +99,28 @@
   box-shadow: 0 0 0 3px rgb(59 130 246 / 0.1);
 }
 
-/* Course Grid */
+/* Enhanced Course Grid */
 .course-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: var(--space-8);
-  margin-bottom: var(--space-12);
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: var(--space-10);
+  margin-bottom: var(--space-16);
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
-/* Loading State */
-.loading {
+/* Enhanced Loading State */
+.courses-loading-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: var(--space-20);
-  font-size: var(--text-lg);
-  color: var(--neutral-600);
-  background: var(--neutral-0);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-md);
-}
-
-.loading::before {
-  content: '';
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--neutral-300);
-  border-top: 2px solid var(--primary-500);
-  border-radius: var(--radius-full);
-  animation: spin 1s linear infinite;
-  margin-right: var(--space-3);
+  min-height: 400px;
+  background: var(--gradient-surface);
+  border-radius: var(--radius-3xl);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--neutral-200);
+  backdrop-filter: blur(10px);
 }
 
 /* No Courses State */
