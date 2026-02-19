@@ -127,6 +127,24 @@ const Header = () => {
                 <span className="dropdown-icon">⚙️</span>
                 Settings
               </Link>
+              {user?.role === 'Learner' && (
+                <>
+                  <Link to="/payment-history" className="dropdown-item" onClick={closeDropdowns}>
+                    <span className="dropdown-icon">🧾</span>
+                    Payment History
+                  </Link>
+                  <Link to="/subscription" className="dropdown-item" onClick={closeDropdowns}>
+                    <span className="dropdown-icon">⭐</span>
+                    Subscription
+                  </Link>
+                </>
+              )}
+              {user?.role === 'Instructor' && (
+                <Link to="/instructor/revenue" className="dropdown-item" onClick={closeDropdowns}>
+                  <span className="dropdown-icon">💰</span>
+                  Revenue Dashboard
+                </Link>
+              )}
               <div className="dropdown-divider"></div>
               <button className="dropdown-item logout-item" onClick={handleLogout}>
                 <span className="dropdown-icon">🚪</span>
@@ -206,6 +224,30 @@ const Header = () => {
               Settings
             </Link>
           </li>
+          {user?.role === 'Learner' && (
+            <>
+              <li>
+                <Link to="/payment-history" className="mobile-nav-link" onClick={closeDropdowns}>
+                  <span className="nav-icon">🧾</span>
+                  Payment History
+                </Link>
+              </li>
+              <li>
+                <Link to="/subscription" className="mobile-nav-link" onClick={closeDropdowns}>
+                  <span className="nav-icon">⭐</span>
+                  Subscription
+                </Link>
+              </li>
+            </>
+          )}
+          {user?.role === 'Instructor' && (
+            <li>
+              <Link to="/instructor/revenue" className="mobile-nav-link" onClick={closeDropdowns}>
+                <span className="nav-icon">💰</span>
+                Revenue Dashboard
+              </Link>
+            </li>
+          )}
           <li>
             <button className="mobile-nav-link logout-mobile" onClick={handleLogout}>
               <span className="nav-icon">🚪</span>
