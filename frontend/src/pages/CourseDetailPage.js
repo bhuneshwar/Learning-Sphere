@@ -6,6 +6,8 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import ResourceRecommendation from '../components/ResourceRecommendation';
 import AIAssistant from '../components/ai/AIAssistant';
+import PaymentModal from '../components/Payment/PaymentModal';
+import { useToast } from '../components/Toast/ToastContainer';
 import './CourseDetailPage.css';
 
 const CourseDetailPage = () => {
@@ -13,6 +15,7 @@ const CourseDetailPage = () => {
   const navigate = useNavigate();
   const { token, user } = useSelector(state => state.auth);
   const isAuthenticated = !!token;
+  const { showToast } = useToast();
   
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -21,6 +24,7 @@ const CourseDetailPage = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [enrollmentStatus, setEnrollmentStatus] = useState(null);
   const [enrolling, setEnrolling] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
 
   useEffect(() => {
     const fetchCourse = async () => {
@@ -56,16 +60,28 @@ const CourseDetailPage = () => {
       return;
     }
 
+    if (course.price > 0) {
+      setShowPaymentModal(true);
+      return;
+    }
+
     try {
       setEnrolling(true);
       await api.post(`/courses/${id}/enroll`);
       setEnrollmentStatus('enrolled');
+      showToast('Successfully enrolled in the course!', 'success');
     } catch (err) {
-      setError('Failed to enroll in the course');
+      showToast('Failed to enroll in the course', 'error');
       console.error(err);
     } finally {
       setEnrolling(false);
     }
+  };
+
+  const handlePaymentSuccess = () => {
+    setShowPaymentModal(false);
+    setEnrollmentStatus('enrolled');
+    showToast('Payment successful! You are now enrolled.', 'success');
   };
 
   const renderEnrollButton = () => {
@@ -104,7 +120,11 @@ const CourseDetailPage = () => {
         onClick={handleEnroll} 
         disabled={enrolling}
       >
-        {enrolling ? 'Enrolling...' : `Enroll Now ${course.price > 0 ? `- ₹${course.price}` : '- Free'}`}
+        {enrolling
+          ? 'Enrolling...'
+          : course.price > 0
+            ? `Buy Now - ${course.price}`
+            : 'Enroll Free'}
       </button>
     );
   };
@@ -181,7 +201,7 @@ const CourseDetailPage = () => {
             {parseInt(course.price) === 0 ? (
               <div className="course-price free">Free</div>
             ) : (
-              <div className="course-price">₹{course.price}</div>
+              <div className="course-price">${course.price}</div>
             )}
           </div>
           
@@ -362,6 +382,14 @@ const CourseDetailPage = () => {
         <AIAssistant 
           courseId={id} 
           isOpen={false}
+        />
+      )}
+
+      {showPaymentModal && (
+        <PaymentModal
+          course={course}
+          onSuccess={handlePaymentSuccess}
+          onClose={() => setShowPaymentModal(false)}
         />
       )}
     </div>

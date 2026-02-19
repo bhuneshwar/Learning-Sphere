@@ -44,11 +44,16 @@ export const ToastProvider = ({ children }) => {
     return addToast(message, 'info', duration);
   }, [addToast]);
 
+  const showToast = useCallback((message, type = 'info', duration) => {
+    return addToast(message, type, duration);
+  }, [addToast]);
+
   const value = {
     showSuccess,
     showError,
     showWarning,
     showInfo,
+    showToast,
     addToast,
     removeToast
   };

@@ -6,6 +6,7 @@ import Footer from '../components/Footer';
 import { useToast } from '../components/Toast/ToastContainer';
 import { signOut } from '../utils/authUtils';
 import adminService from '../services/adminService';
+import paymentService from '../services/paymentService';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
@@ -22,6 +23,7 @@ const AdminDashboard = () => {
     const [allUsers, setAllUsers] = useState([]);
     const [allCourses, setAllCourses] = useState([]);
     const [analytics, setAnalytics] = useState(null);
+    const [paymentStats, setPaymentStats] = useState(null);
     
     // Fetch dashboard data
     useEffect(() => {
@@ -74,6 +76,15 @@ const AdminDashboard = () => {
             showToast('Error loading analytics', 'error');
         }
     };
+
+    const fetchPaymentStats = async () => {
+        try {
+            const { data } = await paymentService.getAdminPaymentStats();
+            setPaymentStats(data);
+        } catch (error) {
+            showToast('Error loading payment stats', 'error');
+        }
+    };
     
     const handleTabChange = (tab) => {
         setActiveTab(tab);
@@ -85,6 +96,8 @@ const AdminDashboard = () => {
             fetchCoursesData();
         } else if (tab === 'analytics' && !analytics) {
             fetchAnalytics();
+        } else if (tab === 'payments' && !paymentStats) {
+            fetchPaymentStats();
         }
     };
     
@@ -336,6 +349,83 @@ const AdminDashboard = () => {
                         <p>View comprehensive platform analytics and insights</p>
                     </div>
                 );
+            case 'payments':
+                return (
+                    <div className="admin-payments">
+                        <h2>Payment Management</h2>
+                        {!paymentStats ? (
+                            <div className="loading-spinner">Loading payment data...</div>
+                        ) : (
+                            <>
+                                <div className="admin-stats">
+                                    <div className="stat-card">
+                                        <div className="stat-icon revenue-icon">💰</div>
+                                        <div className="stat-content">
+                                            <h3>Total Revenue</h3>
+                                            <p className="stat-value">${paymentStats.totalRevenue?.toFixed(2) || '0.00'}</p>
+                                            <span className="stat-trend">{paymentStats.totalTransactions || 0} transactions</span>
+                                        </div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-icon courses-icon">🏦</div>
+                                        <div className="stat-content">
+                                            <h3>Platform Fees</h3>
+                                            <p className="stat-value">${paymentStats.totalPlatformFees?.toFixed(2) || '0.00'}</p>
+                                            <span className="stat-trend">30% of revenue</span>
+                                        </div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-icon users-icon">⭐</div>
+                                        <div className="stat-content">
+                                            <h3>Active Subscriptions</h3>
+                                            <p className="stat-value">{paymentStats.activeSubscriptions || 0}</p>
+                                            <span className="stat-trend">Monthly/Yearly plans</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="admin-section" style={{ marginTop: '2rem' }}>
+                                    <div className="section-header">
+                                        <h2>Recent Transactions</h2>
+                                    </div>
+                                    <div className="payments-table-wrapper" style={{ overflowX: 'auto' }}>
+                                        {paymentStats.recentPayments?.length > 0 ? (
+                                            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                                                <thead>
+                                                    <tr style={{ background: 'var(--neutral-50)', borderBottom: '1px solid var(--neutral-200)' }}>
+                                                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', color: 'var(--neutral-500)', textTransform: 'uppercase' }}>Student</th>
+                                                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', color: 'var(--neutral-500)', textTransform: 'uppercase' }}>Course</th>
+                                                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', color: 'var(--neutral-500)', textTransform: 'uppercase' }}>Amount</th>
+                                                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', color: 'var(--neutral-500)', textTransform: 'uppercase' }}>Date</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {paymentStats.recentPayments.map(payment => (
+                                                        <tr key={payment._id} style={{ borderBottom: '1px solid var(--neutral-100)' }}>
+                                                            <td style={{ padding: '12px 16px', fontSize: '14px' }}>
+                                                                {payment.user ? `${payment.user.firstName} ${payment.user.lastName}` : 'Unknown'}
+                                                            </td>
+                                                            <td style={{ padding: '12px 16px', fontSize: '14px' }}>
+                                                                {payment.course?.title || 'Unknown Course'}
+                                                            </td>
+                                                            <td style={{ padding: '12px 16px', fontSize: '14px', fontWeight: '600', color: 'var(--success-600)' }}>
+                                                                ${payment.amount?.toFixed(2)}
+                                                            </td>
+                                                            <td style={{ padding: '12px 16px', fontSize: '14px', color: 'var(--neutral-500)' }}>
+                                                                {new Date(payment.createdAt).toLocaleDateString()}
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        ) : (
+                                            <div className="no-data">No transactions yet</div>
+                                        )}
+                                    </div>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                );
             case 'settings':
                 return (
                     <div className="admin-settings">
@@ -380,6 +470,11 @@ const AdminDashboard = () => {
                             <li className={activeTab === 'analytics' ? 'active' : ''}>
                                 <button onClick={() => handleTabChange('analytics')}>
                                     <i className="fas fa-chart-line"></i> Analytics
+                                </button>
+                            </li>
+                            <li className={activeTab === 'payments' ? 'active' : ''}>
+                                <button onClick={() => handleTabChange('payments')}>
+                                    <i className="fas fa-credit-card"></i> Payments
                                 </button>
                             </li>
                             <li className={activeTab === 'settings' ? 'active' : ''}>

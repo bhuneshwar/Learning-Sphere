@@ -22,6 +22,9 @@ import SettingsPage from './pages/SettingsPage';
 import CourseAnalytics from './pages/CourseAnalytics';
 import CoursePlayer from './pages/CoursePlayer';
 import CourseDetailPage from './pages/CourseDetailPage';
+import SubscriptionPage from './pages/SubscriptionPage';
+import PaymentHistoryPage from './pages/PaymentHistoryPage';
+import InstructorRevenuePage from './pages/InstructorRevenuePage';
 
 const App = () => {
   return (
@@ -129,6 +132,30 @@ const App = () => {
           element={
             <ProtectedRoute>
               <CoursePlayer />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/subscription"
+          element={
+            <ProtectedRoute>
+              <SubscriptionPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/payment-history"
+          element={
+            <ProtectedRoute>
+              <PaymentHistoryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/instructor/revenue"
+          element={
+            <ProtectedRoute role="Instructor">
+              <InstructorRevenuePage />
             </ProtectedRoute>
           }
         />
