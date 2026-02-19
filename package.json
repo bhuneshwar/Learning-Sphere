@@ -1,0 +1,13 @@
+{
+  "name": "learning-sphere",
+  "version": "1.0.0",
+  "description": "Learning Sphere E-Learning Platform",
+  "scripts": {
+    "test:backend": "cd backend && npm test",
+    "test:frontend": "cd frontend && npm test",
+    "test:e2e": "npx playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0"
+  }
+}
