@@ -1,25 +1,84 @@
-import React, { useState, useEffect } from 'react';
-import { useSelector } from 'react-redux';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { 
+  setNotifications, 
+  addNotification, 
+  markAsRead, 
+  markAllAsRead, 
+  removeNotification, 
+  clearNotifications,
+  setUnreadCount,
+  setLoading 
+} from '../../store/slices/notificationSlice';
+import { getSocket, getNotifications as socketGetNotifications } from '../../services/socketService';
 import api from '../../services/apiConfig';
 import './NotificationCenter.css';
 
 const NotificationCenter = ({ isOpen, onClose }) => {
-  const { user } = useSelector((state) => state.auth);
-  const [notifications, setNotifications] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all'); // all, unread, read
-  const [hasMore, setHasMore] = useState(true);
-  const [page, setPage] = useState(1);
+  const dispatch = useDispatch();
+  const { user } = useSelector(state => state.auth);
+  const { notifications, unreadCount, loading, hasMore, page } = useSelector(state => state.notifications);
+  const { connected } = useSelector(state => state.socket);
+  
+  const [filter, setFilter] = useState('all');
 
+  // Load initial notifications
   useEffect(() => {
-    if (isOpen) {
-      fetchNotifications();
+    if (isOpen && user) {
+      fetchNotifications(1, true);
     }
-  }, [isOpen]);
+  }, [isOpen, user]);
+
+  // Subscribe to real-time notifications via socket
+  useEffect(() => {
+    const socket = getSocket();
+    if (socket && connected) {
+      // Listen for new notifications
+      socket.on('notification:new', (notification) => {
+        dispatch(addNotification(notification));
+        dispatch(setUnreadCount(unreadCount + 1));
+      });
+
+      // Listen for notifications list
+      socket.on('notifications:list', (data) => {
+        dispatch(setNotifications(data.notifications));
+        dispatch(setUnreadCount(data.unreadCount));
+        dispatch(setLoading(false));
+      });
+
+      // Listen for read updates
+      socket.on('notification:read', (data) => {
+        dispatch(markAsRead(data.notificationId));
+        dispatch(setUnreadCount(data.unreadCount));
+      });
+
+      // Listen for all read updates
+      socket.on('notifications:all_read', (data) => {
+        dispatch(markAllAsRead());
+      });
+
+      // Listen for notification deletion
+      socket.on('notification:deleted', (data) => {
+        dispatch(removeNotification(data.notificationId));
+        dispatch(setUnreadCount(data.unreadCount));
+      });
+
+      // Request initial notifications via socket
+      socketGetNotifications({ page: 1, limit: 20, filter });
+
+      return () => {
+        socket.off('notification:new');
+        socket.off('notifications:list');
+        socket.off('notification:read');
+        socket.off('notifications:all_read');
+        socket.off('notification:deleted');
+      };
+    }
+  }, [connected, dispatch]);
 
   const fetchNotifications = async (pageNum = 1, reset = true) => {
     try {
-      setLoading(true);
+      dispatch(setLoading(true));
       const response = await api.get('/notifications', {
         params: {
           page: pageNum,
@@ -28,67 +87,84 @@ const NotificationCenter = ({ isOpen, onClose }) => {
         }
       });
       
-      const { notifications: newNotifications, hasMore: moreAvailable } = response.data;
+      const { notifications: newNotifications, unreadCount: count } = response.data;
       
       if (reset) {
-        setNotifications(newNotifications || []);
+        dispatch(setNotifications(newNotifications || []));
       } else {
-        setNotifications(prev => [...prev, ...(newNotifications || [])]);
+        dispatch(setNotifications([...notifications, ...(newNotifications || [])]));
       }
       
-      setHasMore(moreAvailable);
-      setPage(pageNum);
+      dispatch(setUnreadCount(count));
     } catch (error) {
       console.error('Error fetching notifications:', error);
-      setNotifications([]);
+      dispatch(setNotifications([]));
     } finally {
-      setLoading(false);
+      dispatch(setLoading(false));
     }
   };
 
-  const markAsRead = async (notificationId) => {
+  const handleMarkAsRead = async (notificationId) => {
     try {
+      // Update via socket
+      const socket = getSocket();
+      if (socket && connected) {
+        socket.emit('notification:mark_read', { notificationId });
+      }
+      
+      // Also update via API for persistence
       await api.patch(`/notifications/${notificationId}/read`);
-      setNotifications(prev => 
-        prev.map(notification => 
-          notification._id === notificationId 
-            ? { ...notification, read: true }
-            : notification
-        )
-      );
+      dispatch(markAsRead(notificationId));
     } catch (error) {
       console.error('Error marking notification as read:', error);
     }
   };
 
-  const markAllAsRead = async () => {
+  const handleMarkAllAsRead = async () => {
     try {
+      // Update via socket
+      const socket = getSocket();
+      if (socket && connected) {
+        socket.emit('notifications:mark_all_read');
+      }
+      
+      // Also update via API
       await api.patch('/notifications/mark-all-read');
-      setNotifications(prev => 
-        prev.map(notification => ({ ...notification, read: true }))
-      );
+      dispatch(markAllAsRead());
     } catch (error) {
       console.error('Error marking all notifications as read:', error);
     }
   };
 
-  const deleteNotification = async (notificationId) => {
+  const handleDeleteNotification = async (notificationId) => {
     try {
+      // Delete via socket
+      const socket = getSocket();
+      if (socket && connected) {
+        socket.emit('notification:delete', { notificationId });
+      }
+      
+      // Also delete via API
       await api.delete(`/notifications/${notificationId}`);
-      setNotifications(prev => 
-        prev.filter(notification => notification._id !== notificationId)
-      );
+      dispatch(removeNotification(notificationId));
     } catch (error) {
       console.error('Error deleting notification:', error);
     }
   };
 
-  const clearAllNotifications = async () => {
+  const handleClearAll = async () => {
     const confirm = window.confirm('Are you sure you want to clear all notifications?');
     if (confirm) {
       try {
+        // Clear via socket
+        const socket = getSocket();
+        if (socket && connected) {
+          socket.emit('notifications:clear_all');
+        }
+        
+        // Also clear via API
         await api.delete('/notifications/clear-all');
-        setNotifications([]);
+        dispatch(clearNotifications());
       } catch (error) {
         console.error('Error clearing notifications:', error);
       }
@@ -103,30 +179,25 @@ const NotificationCenter = ({ isOpen, onClose }) => {
 
   const handleFilterChange = (newFilter) => {
     setFilter(newFilter);
-    setPage(1);
     fetchNotifications(1, true);
   };
 
   const getNotificationIcon = (type) => {
     switch (type) {
-      case 'course_update':
-        return '📚';
-      case 'new_course':
-        return '🆕';
-      case 'enrollment':
-        return '🎓';
-      case 'assignment':
-        return '📋';
-      case 'deadline':
-        return '⏰';
-      case 'achievement':
-        return '🏆';
-      case 'message':
-        return '💬';
-      case 'system':
-        return '⚙️';
-      default:
-        return '🔔';
+      case 'course_update': return '📚';
+      case 'new_course': return '🆕';
+      case 'enrollment': return '🎓';
+      case 'assignment': return '📋';
+      case 'deadline': return '⏰';
+      case 'achievement': return '🏆';
+      case 'message': return '💬';
+      case 'system': return '⚙️';
+      case 'progress_milestone': return '📊';
+      case 'course_completed': return '🎓';
+      case 'new_review': return '⭐';
+      case 'instructor_approved': return '✅';
+      case 'chat_message': return '💬';
+      default: return '🔔';
     }
   };
 
@@ -151,8 +222,6 @@ const NotificationCenter = ({ isOpen, onClose }) => {
     return true;
   });
 
-  const unreadCount = notifications.filter(n => !n.read).length;
-
   if (!isOpen) return null;
 
   return (
@@ -161,6 +230,9 @@ const NotificationCenter = ({ isOpen, onClose }) => {
         <div className="notification-header">
           <div className="header-content">
             <h3>Notifications</h3>
+            {connected ? (
+              <span className="realtime-badge">● Real-time</span>
+            ) : null}
             {unreadCount > 0 && (
               <span className="unread-badge">{unreadCount} unread</span>
             )}
@@ -168,14 +240,14 @@ const NotificationCenter = ({ isOpen, onClose }) => {
           <div className="header-actions">
             <button 
               className="btn btn-ghost btn-sm"
-              onClick={markAllAsRead}
+              onClick={handleMarkAllAsRead}
               disabled={unreadCount === 0}
             >
               Mark all read
             </button>
             <button 
               className="btn btn-ghost btn-sm"
-              onClick={clearAllNotifications}
+              onClick={handleClearAll}
             >
               Clear all
             </button>
@@ -224,7 +296,7 @@ const NotificationCenter = ({ isOpen, onClose }) => {
                 <div
                   key={notification._id}
                   className={`notification-item ${!notification.read ? 'unread' : ''}`}
-                  onClick={() => !notification.read && markAsRead(notification._id)}
+                  onClick={() => !notification.read && handleMarkAsRead(notification._id)}
                 >
                   <div className="notification-icon">
                     {getNotificationIcon(notification.type)}
@@ -259,7 +331,7 @@ const NotificationCenter = ({ isOpen, onClose }) => {
                         className="mark-read-btn"
                         onClick={(e) => {
                           e.stopPropagation();
-                          markAsRead(notification._id);
+                          handleMarkAsRead(notification._id);
                         }}
                         title="Mark as read"
                       >
@@ -270,7 +342,7 @@ const NotificationCenter = ({ isOpen, onClose }) => {
                       className="delete-btn"
                       onClick={(e) => {
                         e.stopPropagation();
-                        deleteNotification(notification._id);
+                        handleDeleteNotification(notification._id);
                       }}
                       title="Delete notification"
                     >

@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
+const http = require('http');
 const authRoutes = require('./routes/authRoutes');
 const courseRoutes = require('./routes/courseRoutes');
 const resourceRoutes = require('./routes/resourceRoutes');
@@ -13,7 +14,10 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const errorHandler = require('./middlewares/errorHandler');
 const protectedRoutes = require('./routes/protectedRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const chatRoutes = require('./routes/chatRoutes');
 const cors = require('cors');
+const { initializeSocket } = require('./config/socketServer');
 
 // Load environment variables
 dotenv.config();
@@ -21,11 +25,17 @@ dotenv.config();
 // Initialize the app
 const app = express();
 
+// Create HTTP server
+const server = http.createServer(app);
+
+// Initialize Socket.io
+initializeSocket(server);
+
 // Enable CORS
 app.use(cors({
-    origin: ['http://localhost:3000', 'http://127.0.0.1:3000'], // Frontend URLs
+    origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-    credentials: true, // Allow cookies and credentials
+    credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
@@ -43,6 +53,8 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api', dashboardRoutes);
 app.use('/api/protected', protectedRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/chat', chatRoutes);
 app.use(errorHandler);
 
 // MongoDB Connection
@@ -54,7 +66,7 @@ mongoose
     .then(() => console.log('MongoDB connected'))
     .catch((err) => {
         console.error(`MongoDB connection error: ${err.message}`);
-        process.exit(1); // Exit process if DB connection fails
+        process.exit(1);
     });
 
 // Example Route
@@ -67,8 +79,9 @@ app.use((req, res, next) => {
     res.status(404).json({ error: 'Route not found' });
 });
 
-// Server Listener
+// Server Listener - use server instead of app for Socket.io
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
+server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
+    console.log(`Socket.io server initialized`);
 });

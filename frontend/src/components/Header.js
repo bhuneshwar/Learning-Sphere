@@ -11,6 +11,7 @@ const Header = () => {
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const user = useSelector((state) => state.auth?.user) || JSON.parse(localStorage.getItem('user'));
+  const unreadCount = useSelector((state) => state.notifications?.unreadCount || 0);
 
   const handleLogout = () => {
     signOut(navigate);
@@ -102,7 +103,9 @@ const Header = () => {
           {/* Notifications */}
           <button className="notification-btn" onClick={toggleNotifications}>
             <span className="notification-icon">🔔</span>
-            <span className="notification-badge">3</span>
+            {unreadCount > 0 && (
+              <span className="notification-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+            )}
           </button>
 
           {/* User Profile Dropdown */}
