@@ -1,6 +1,6 @@
-const authMiddleware = require('../../../src/middlewares/authMiddleware');
-const User = require('../../../src/models/userModel');
-const { createMockReq, createMockRes, createMockNext, createTestUser } = require('../../fixtures/testFixtures');
+const authMiddleware = require('../../src/middlewares/authMiddleware');
+const User = require('../../src/models/userModel');
+const { createMockReq, createMockRes, createMockNext, createTestUser } = require('../fixtures/testFixtures');
 
 describe('Auth Middleware', () => {
   let mockReq, mockRes, mockNext;

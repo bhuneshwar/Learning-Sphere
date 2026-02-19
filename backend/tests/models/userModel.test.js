@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
-const User = require('../../../src/models/userModel');
-const { createTestUser, createTestAdmin, createTestInstructor, createTestLearner } = require('../../fixtures/testFixtures');
+const User = require('../../src/models/userModel');
+const { createTestUser, createTestAdmin, createTestInstructor, createTestLearner } = require('../fixtures/testFixtures');
 
 describe('User Model', () => {
   describe('User Creation', () => {

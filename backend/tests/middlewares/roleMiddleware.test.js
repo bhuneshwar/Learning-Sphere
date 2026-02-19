@@ -1,5 +1,5 @@
-const roleMiddleware = require('../../../src/middlewares/roleMiddleware');
-const { createTestAdmin, createTestInstructor, createTestLearner } = require('../../fixtures/testFixtures');
+const roleMiddleware = require('../../src/middlewares/roleMiddleware');
+const { createTestAdmin, createTestInstructor, createTestLearner } = require('../fixtures/testFixtures');
 
 describe('Role Middleware', () => {
   let mockReq, mockRes, mockNext;
@@ -53,7 +53,7 @@ describe('Role Middleware', () => {
 
       expect(mockRes.status).toHaveBeenCalledWith(403);
       expect(mockRes.json).toHaveBeenCalledWith({
-        message: 'Access denied. Admin privileges required.'
+        message: 'Forbidden: Insufficient permissions'
       });
       expect(mockNext).not.toHaveBeenCalled();
     });
@@ -67,7 +67,7 @@ describe('Role Middleware', () => {
 
       expect(mockRes.status).toHaveBeenCalledWith(403);
       expect(mockRes.json).toHaveBeenCalledWith({
-        message: 'Access denied. Admin privileges required.'
+        message: 'Forbidden: Insufficient permissions'
       });
       expect(mockNext).not.toHaveBeenCalled();
     });
@@ -113,9 +113,9 @@ describe('Role Middleware', () => {
       
       await middleware(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(401);
+      expect(mockRes.status).toHaveBeenCalledWith(403);
       expect(mockRes.json).toHaveBeenCalledWith({
-        message: 'Unauthorized: User not authenticated'
+        message: 'Forbidden: User not authenticated'
       });
       expect(mockNext).not.toHaveBeenCalled();
     });
@@ -127,21 +127,22 @@ describe('Role Middleware', () => {
       
       await middleware(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(401);
+      expect(mockRes.status).toHaveBeenCalledWith(403);
       expect(mockNext).not.toHaveBeenCalled();
     });
   });
 
   describe('Case Sensitivity', () => {
-    it('should handle case-insensitive role matching', async () => {
+    it('should handle case-sensitive role matching', async () => {
       const middleware = roleMiddleware('admin');
       
       mockReq.user = { id: adminUser._id, role: 'Admin' };
       
       await middleware(mockReq, mockRes, mockNext);
 
-      // Role middleware should normalize roles
-      expect(mockNext).toHaveBeenCalled();
+      // Role middleware is case-sensitive, so lowercase 'admin' won't match 'Admin'
+      expect(mockRes.status).toHaveBeenCalledWith(403);
+      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 

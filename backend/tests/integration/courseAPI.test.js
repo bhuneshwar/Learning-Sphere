@@ -1,8 +1,25 @@
 const request = require('supertest');
-const app = require('../../../src/index');
-const User = require('../../../src/models/userModel');
-const Course = require('../../../src/models/courseModel');
-const { createTestUser, createTestCourse, createMockReq, createMockRes } = require('../../fixtures/testFixtures');
+const app = require('../../src/index');
+const User = require('../../src/models/userModel');
+const Course = require('../../src/models/courseModel');
+const { createTestUser, createTestCourse, createMockReq, createMockRes } = require('../fixtures/testFixtures');
+
+// Mock external services before requiring the app
+jest.mock('stripe', () => {
+  return jest.fn().mockImplementation(() => ({
+    customers: { create: jest.fn() },
+    paymentIntents: { create: jest.fn() },
+    subscriptions: { create: jest.fn() }
+  }));
+});
+
+// Set environment variables for testing
+process.env.STRIPE_SECRET_KEY = 'sk_test_12345';
+process.env.JWT_SECRET = 'test-jwt-secret-key';
+process.env.OPENROUTER_API_KEY = 'test-key';
+process.env.CLOUDINARY_CLOUD_NAME = 'test-cloud';
+process.env.CLOUDINARY_API_KEY = 'test-key';
+process.env.CLOUDINARY_API_SECRET = 'test-secret';
 
 describe('Course API Integration Tests', () => {
   let instructor, learner, instructorToken, learnerToken;

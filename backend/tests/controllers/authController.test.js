@@ -1,5 +1,5 @@
-const authController = require('../../../src/controllers/authController');
-const User = require('../../../src/models/userModel');
+const authController = require('../../src/controllers/authController');
+const User = require('../../src/models/userModel');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { 
@@ -9,7 +9,7 @@ const {
   createTestUser,
   generateAuthToken,
   generateExpiredToken
-} = require('../../fixtures/testFixtures');
+} = require('../fixtures/testFixtures');
 
 describe('Auth Controller', () => {
   let mockReq, mockRes, mockNext;

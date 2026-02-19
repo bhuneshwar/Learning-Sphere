@@ -1,6 +1,6 @@
-const Course = require('../../../src/models/courseModel');
-const User = require('../../../src/models/userModel');
-const { createTestCourse, createTestInstructor } = require('../../fixtures/testFixtures');
+const Course = require('../../src/models/courseModel');
+const User = require('../../src/models/userModel');
+const { createTestCourse, createTestInstructor } = require('../fixtures/testFixtures');
 
 describe('Course Model', () => {
   let instructor;

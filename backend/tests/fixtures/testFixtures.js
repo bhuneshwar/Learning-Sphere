@@ -80,12 +80,15 @@ const createTestCourse = async (instructor, courseData = {}) => {
     sections: [
       {
         title: 'Introduction',
+        order: 1,
         lessons: [
           {
             title: 'Getting Started',
+            description: 'This is the first lesson',
             content: 'Welcome to the course',
             type: 'video',
-            duration: 10
+            duration: 10,
+            order: 1
           }
         ]
       }
