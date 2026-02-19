@@ -78,6 +78,19 @@ const userSchema = new mongoose.Schema({
   }
 });
 
+// Transform email to lowercase before saving
+userSchema.pre('save', function(next) {
+  if (this.email) {
+    this.email = this.email.toLowerCase();
+  }
+  next();
+});
+
+// Virtual for full name
+userSchema.virtual('fullName').get(function() {
+  return `${this.firstName} ${this.lastName}`;
+});
+
 
 // Hash the password before saving
 userSchema.pre('save', async function (next) {
